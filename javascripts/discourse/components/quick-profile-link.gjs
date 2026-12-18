@@ -7,11 +7,21 @@ import DropdownMenu from "discourse/components/dropdown-menu";
 import DButton from "discourse/components/d-button";
 import I18n from "discourse-i18n";
 
+const AVATAR_SETTING = "user-avatar";
+
 export default class QuickProfileLink extends Component {
   @service currentUser;
 
   get dMenuLabel() {
     return I18n.t(themePrefix("quick_profile_link.button_label"));
+  }
+
+  get links() {
+    const avatarLocked = this.args.outletArgs?.model?.can_edit_avatar === false;
+
+    return settings.profile_links.filter(
+      (link) => !(avatarLocked && link.setting === AVATAR_SETTING)
+    );
   }
 
   @action
@@ -41,7 +51,7 @@ export default class QuickProfileLink extends Component {
         >
           <:content>
             <DropdownMenu as |dropdown|>
-              {{#each settings.profile_links as |link|}}
+              {{#each this.links as |link|}}
                 <dropdown.item>
                   <DButton
                     @translatedLabel={{link.label}}
